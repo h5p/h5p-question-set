@@ -665,21 +665,22 @@ H5P.QuestionSet = function (options, contentId, contentData) {
 
       const showResults = params.endGame.showResultPage;
 
+      const scoreHeader = params.endGame.amountCorrect
+        .replace('@finals', `<span>${finals}</span>`)
+        .replace('@totals', `<span>${totals}</span>`);
+
+      const questionGroup = {
+        listHeaders: [params.texts.questionLabel, params.endGame.scoreHeader],
+        questions: questionInstances.map((question, index) => ({
+          title: params.questions[index]?.metadata.title ?? '',
+          points: `${question.getScore()}/${question.getMaxScore()}`,
+        })),
+      };
+
       self.$resultPage[0].appendChild(H5P.Components.ResultScreen({
         header: eparams.message,
-        scoreHeader: showResults
-          ? (params.endGame.amountCorrect)
-            .replace('@finals', `<span>${finals}</span>`).replace('@totals', `<span>${totals}</span>`)
-          : '',
-        questionGroups: showResults
-          ? [{
-            listHeaders: [params.texts.questionLabel, params.endGame.scoreHeader],
-            questions: questionInstances.map((question, index) => ({
-              title: params.questions[index]?.metadata.title ?? '',
-              points: `${question.getScore()}/${question.getMaxScore()}`,
-            })),
-          }]
-          : [],
+        scoreHeader: showResults ? scoreHeader : '',
+        questionGroups: showResults ? [questionGroup] : [],
       }));
 
       if (params.comment) {
